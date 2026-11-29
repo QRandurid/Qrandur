@@ -60,20 +60,20 @@ demoBtns.forEach((button) =>
 );
 
 const priceMap = {
-  1: "2,50 €",
-  5: "10 €",
-  10: "18 €",
-  25: "40 €",
-  50: "75 €",
-  100: "135 €",
+  1: "3 €",
+  5: "13 €",
+  10: "24 €",
+  25: "55 €",
+  50: "100 €",
+  100: "180 €",
 };
 const descMap = {
-  1: "1 kaart · 2,50 € / tk · proovimiseks.",
-  5: "5 kaarti · 2,00 € / tk · väike komplekt.",
-  10: "10 kaarti · 1,80 € / tk · hea alustamiseks sõpradega.",
-  25: "25 kaarti · 1,60 € / tk · suurem kollektsioon.",
-  50: "50 kaarti · 1,50 € / tk · grupile või klassile.",
-  100: "100 kaarti · 1,35 € / tk · suur tellimus.",
+  1: "1 kaart · 3,00 € / tk · proovimiseks.",
+  5: "5 kaarti · 2,60 € / tk · väike komplekt.",
+  10: "10 kaarti · 2,40 € / tk · hea alustamiseks sõpradega.",
+  25: "25 kaarti · 2,20 € / tk · suurem kollektsioon.",
+  50: "50 kaarti · 2,00 € / tk · grupile või klassile.",
+  100: "100 kaarti · 1,80 € / tk · suur tellimus.",
 };
 const qtySelect = document.getElementById("qtySelect");
 function chooseQty(quantity) {
