@@ -1235,6 +1235,68 @@ form {
   line-height: 1.65;
   margin-top: 14px;
 }
+/* Email ordering fallback */
+.orderBox.is-email-order .checkoutSummary,
+.orderBox.is-email-order #deliveryMethods,
+.orderBox.is-email-order #paymentMethods,
+.orderBox.is-email-order #paymentRetry {
+  display: none;
+}
+.emailOrderInfo {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5f0ff;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.emailOrderInfo p {
+  margin: 0 0 10px;
+}
+.emailOrderInfo p:last-child {
+  margin: 0;
+}
+.emailOrderInfo a,
+.emailOrderActions a {
+  color: #6320c6;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.emailOrderActions {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.emailOrderCopy {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfafd;
+  color: var(--ink);
+  font-size: 13px;
+}
+.emailOrderDraft {
+  min-width: 0;
+  margin-top: 20px;
+}
+.emailOrderDraft p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.emailOrderDraft textarea {
+  min-height: 230px;
+}
+.emailOrderInfo[hidden],
+.emailOrderActions[hidden],
+.emailOrderDraft[hidden],
+#emailOrderOpenMail[hidden] {
+  display: none;
+}
+/* End email ordering fallback */
 .faq {
   margin-top: 48px;
   border-top: 1px solid var(--line);

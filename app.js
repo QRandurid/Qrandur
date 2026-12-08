@@ -91,6 +91,7 @@ function chooseQty(quantity) {
   document.getElementById("orderPrice").textContent = priceMap[q];
   document.getElementById("recommendation").hidden = q !== "10";
   qtySelect.value = q;
+  document.dispatchEvent(new CustomEvent("qrandur:quantity-change"));
 }
 document.querySelectorAll(".package").forEach((option) => {
   option.addEventListener("click", () => chooseQty(option.dataset.qty));
@@ -116,11 +117,6 @@ for (const [index, button] of [
     button.setAttribute("aria-expanded", String(open));
   });
 }
-document.getElementById("orderForm").addEventListener("submit", (event) => {
-  event.preventDefault();
-  document.getElementById("formNote").textContent =
-    "✓ Valik on valmis! See on näidisvorm — tellimust ei saadetud.";
-});
 
 const menuBtn = document.getElementById("menuBtn");
 const mobileMenu = document.getElementById("mobileMenu");

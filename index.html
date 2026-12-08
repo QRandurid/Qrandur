@@ -13,7 +13,7 @@
       content="QRändur ühendab füüsilised kaardid, QR-koodi ja GPS-i päris linnaseikluseks. Skanni kaart, mine kohale ja kogu XP-d."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=email-orders-20261208" />
     <link rel="preload" href="logo.png" as="image" />
   </head>
   <body>
@@ -536,19 +536,24 @@
           </aside>
           <div class="sectionBody">
             <h2 class="sectionTitle">Valmis linna<br />mängima?</h2>
-            <div class="orderBox">
+            <div class="orderBox is-email-order">
               <div class="orderIntro">
                 <h3>Telli QRänduri kaardid</h3>
-                <p>
-                  Vali kogus ja jäta kontakt. See on näidisvorm — sinu andmeid
-                  ei saadeta ja tellimust ei esitata.
+                <p id="orderInstructions">
+                  Vali kaartide kogus ja sisesta kontaktandmed. Tellimuse saad saata
+                  e-postiga; tarne ja maksmise lepime kokku kirjavahetuses.
                 </p>
                 <div class="summary">
                   <span>Valitud</span><strong id="orderQty">10 kaarti</strong
                   ><span id="orderPrice">24 €</span>
                 </div>
               </div>
-              <form id="orderForm">
+              <form id="orderForm" method="post">
+                <div class="emailOrderInfo" id="emailOrderInfo">
+                  <p>Telli e-postiga: <a href="mailto:of.qrandur@gmail.com">of.qrandur@gmail.com</a></p>
+                  <p>Vorm koostab kirja sinu e-posti rakenduses. Vaata kiri üle ja saada see ise ära.
+                    Näidatud hind on kaartide hind; tarne ja maksmise lepime kokku e-posti teel.</p>
+                </div>
                 <div class="formGrid">
                   <div class="field">
                     <label for="orderName">Nimi</label
@@ -558,6 +563,7 @@
                       autocomplete="name"
                       required
                       placeholder="Sinu nimi"
+                      maxlength="120"
                     />
                   </div>
                   <div class="field">
@@ -569,6 +575,7 @@
                       autocomplete="email"
                       required
                       placeholder="nimi@email.ee"
+                      maxlength="254"
                     />
                   </div>
                   <div class="field">
@@ -590,6 +597,7 @@
                       type="tel"
                       autocomplete="tel"
                       placeholder="+372 ..."
+                      maxlength="40"
                     />
                   </div>
                   <div class="field full">
@@ -598,15 +606,27 @@
                       id="orderMessage"
                       name="message"
                       placeholder="Kirjuta siia küsimus või soov..."
+                      maxlength="1000"
                     ></textarea>
                   </div>
                 </div>
-                <button class="cta submit" type="submit">
-                  Koosta tellimus
+                <button class="cta submit" id="checkoutSubmit" type="submit" disabled>
+                  Koosta tellimus e-postiga
                 </button>
-                <div class="note" id="formNote" role="status">
-                  Näidisvorm. Tellimusi praegu ei saadeta.
+                <div class="emailOrderActions" id="emailOrderActions">
+                  <button class="emailOrderCopy" id="emailOrderCopy" type="button">Kopeeri tellimuse tekst</button>
+                  <a id="emailOrderOpenMail" hidden>Ava e-kiri uuesti</a>
                 </div>
+                <div class="note" id="formNote" role="status">
+                  Kiri tuleb e-posti rakendusest ise ära saata. Vorm ei saada tellimust automaatselt.
+                </div>
+                <div class="field emailOrderDraft" id="emailOrderDraft" hidden>
+                  <label for="emailOrderText">Tellimuse tekst käsitsi kopeerimiseks</label>
+                  <p>Kui e-posti rakendus ei avane, kopeeri tekst oma e-kirja ja saada aadressile of.qrandur@gmail.com.</p>
+                  <textarea id="emailOrderText" rows="10" readonly></textarea>
+                </div>
+                <noscript><p>Tellimiseks kirjuta aadressile <a href="mailto:of.qrandur@gmail.com">of.qrandur@gmail.com</a>
+                  ning lisa soovitud kaartide kogus ja oma kontaktandmed.</p></noscript>
               </form>
             </div>
             <div class="faq">
@@ -687,7 +707,8 @@
           <path d="M6 18 18 6M6 6h12v12" /></svg
       ></a>
     </div>
-    <script src="app.js?v=prices-20261129" defer></script>
+    <script src="app.js?v=email-orders-20261208" defer></script>
+    <script src="email-order.js?v=20261208" defer></script>
 
     <script type="module" src="pack-3d.js"></script>
   </body>
