@@ -13,7 +13,7 @@
       content="QRändur ühendab füüsilised kaardid, QR-koodi ja GPS-i päris linnaseikluseks. Skanni kaart, mine kohale ja kogu XP-d."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=email-orders-20261208" />
+    <link rel="stylesheet" href="styles.css?v=languages-20261208" />
     <link rel="preload" href="logo.png" as="image" />
   </head>
   <body>
@@ -41,6 +41,12 @@
           ><a href="#pakk">Ava pakk</a><a href="#hinnad">Hinnad</a
           ><a href="#meist">Meist</a>
         </nav>
+        <div class="languageSwitcher" role="group" aria-label="Vali keel" hidden>
+          <button type="button" data-language="et" lang="et" translate="no" aria-label="Eesti keel" aria-pressed="true">ET</button>
+          <button type="button" data-language="en" lang="en" translate="no" aria-label="English" aria-pressed="false">EN</button>
+          <button type="button" data-language="ru" lang="ru" translate="no" aria-label="Русский" aria-pressed="false">RU</button>
+        </div>
+        <span class="languageAnnouncement" id="languageAnnouncement" role="status" translate="no"></span>
         <button
           class="menuBtn"
           id="menuBtn"
@@ -707,8 +713,11 @@
           <path d="M6 18 18 6M6 6h12v12" /></svg
       ></a>
     </div>
+    <script src="locales/en.js?v=20261208" defer></script>
+    <script src="locales/ru.js?v=20261208" defer></script>
+    <script src="i18n.js?v=20261208" defer></script>
     <script src="app.js?v=email-orders-20261208" defer></script>
-    <script src="email-order.js?v=20261208" defer></script>
+    <script src="email-order.js?v=languages-20261208" defer></script>
 
     <script type="module" src="pack-3d.js"></script>
   </body>

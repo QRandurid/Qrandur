@@ -11,7 +11,10 @@
   const instructions = document.getElementById("orderInstructions");
   const recipient = "of.qrandur@gmail.com";
   const subject = "QRänduri kaartide tellimus";
-  const money = new Intl.NumberFormat("et-EE", { style: "currency", currency: "EUR" });
+  const t = (source) => window.QRANDUR_I18N?.t(source) || source;
+  const money = (cents) => new Intl.NumberFormat(window.QRANDUR_I18N?.locale || "et-EE", {
+    style: "currency", currency: "EUR",
+  }).format(cents / 100);
   const reminder = "Kiri tuleb e-posti rakendusest ise ära saata. Vorm ei saada tellimust automaatselt.";
   let paymentStarted = false;
 
@@ -35,7 +38,7 @@
     const cents = amountForQuantity();
     submit.disabled = cents === null;
     if (cents !== null) {
-      document.getElementById("orderPrice").textContent = money.format(cents / 100);
+      document.getElementById("orderPrice").textContent = money(cents);
     }
   }
 
@@ -71,24 +74,24 @@
   function createDraft() {
     if (form.dataset.orderMode !== "email" || paymentStarted) return null;
     const name = form.elements.namedItem("name");
-    name.setCustomValidity(name.value.trim() ? "" : "Sisesta oma nimi.");
+    name.setCustomValidity(name.value.trim() ? "" : t("Sisesta oma nimi."));
     if (!form.reportValidity()) return null;
     const cents = amountForQuantity();
     if (cents === null) return null;
     const value = (key) => form.elements.namedItem(key).value.trim();
     const quantity = value("quantity");
     const body = [
-      "Tere!", "", "Soovin tellida QRänduri kaarte.", "",
-      `Kogus: ${quantity} ${quantity === "1" ? "kaart" : "kaarti"}`,
-      `Kaartide hind: ${money.format(cents / 100)}`,
-      "Tarneviisi, tarnehinna ja maksmise lepime kokku e-posti teel.", "",
-      `Nimi: ${value("name")}`, `E-post: ${value("email")}`,
-      `Telefon: ${value("phone") || "Ei ole lisatud"}`, "",
-      "Lisainfo:", value("message") || "Ei ole lisatud", "", "Aitäh!",
+      t("Tere!"), "", t("Soovin tellida QRänduri kaarte."), "",
+      `${t("Kogus")}: ${quantity} ${t(quantity === "1" ? "kaart" : "kaarti")}`,
+      `${t("Kaartide hind")}: ${money(cents)}`,
+      t("Tarneviisi, tarnehinna ja maksmise lepime kokku e-posti teel."), "",
+      `${t("Nimi")}: ${value("name")}`, `${t("E-post")}: ${value("email")}`,
+      `${t("Telefon")}: ${value("phone") || t("Ei ole lisatud")}`, "",
+      `${t("Lisainfo")}:`, value("message") || t("Ei ole lisatud"), "", t("Aitäh!"),
     ].join("\r\n");
-    draftText.value = `Saaja: ${recipient}\r\nTeema: ${subject}\r\n\r\n${body}`;
+    draftText.value = `${t("Saaja")}: ${recipient}\r\n${t("Teema")}: ${t(subject)}\r\n\r\n${body}`;
     draftBox.hidden = false;
-    openMail.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    openMail.href = `mailto:${recipient}?subject=${encodeURIComponent(t(subject))}&body=${encodeURIComponent(body)}`;
     openMail.hidden = false;
     return body;
   }
@@ -125,6 +128,14 @@
   form.addEventListener("change", clearDraft);
   document.addEventListener("qrandur:quantity-change", clearDraft);
   document.addEventListener("qrandur:checkout-mode", (event) => setMode(event.detail?.mode));
+  document.addEventListener("qrandur:language-change", () => {
+    if (form.dataset.orderMode !== "email") return;
+    if (!draftBox.hidden) createDraft();
+    const cents = amountForQuantity();
+    if (cents !== null) document.getElementById("orderPrice").textContent = money(cents);
+    const name = form.elements.namedItem("name");
+    if (name.validity.customError) name.setCustomValidity(name.value.trim() ? "" : t("Sisesta oma nimi."));
+  });
   // Default to the usable email flow even if the optional checkout service fails to load.
   setMode("email");
 })();

@@ -1297,6 +1297,75 @@ form {
   display: none;
 }
 /* End email ordering fallback */
+/* Language selection */
+.languageSwitcher {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid #ffffff35;
+  border-radius: 9px;
+  background: #ffffff09;
+}
+.languageSwitcher[hidden] {
+  display: none;
+}
+.languageSwitcher button {
+  min-width: 32px;
+  min-height: 34px;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #d3cbdf;
+  font-size: 11px;
+  font-weight: 700;
+}
+.languageSwitcher button[aria-pressed="true"] {
+  background: var(--purple);
+  color: #fff;
+}
+.languageSwitcher button:hover {
+  color: #fff;
+  background: #7938f477;
+}
+.languageSwitcher button:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+.languageAnnouncement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.nav:has(.languageSwitcher) {
+  gap: 20px;
+}
+@media (max-width: 1180px) {
+  .nav:has(.languageSwitcher) {
+    gap: 14px;
+  }
+  .nav .links {
+    gap: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .nav:has(.languageSwitcher) {
+    gap: 10px;
+  }
+  .nav:has(.languageSwitcher) .brandLogo {
+    max-width: 140px;
+  }
+  .languageSwitcher button {
+    min-width: 29px;
+  }
+}
+/* End language selection */
 .faq {
   margin-top: 48px;
   border-top: 1px solid var(--line);
