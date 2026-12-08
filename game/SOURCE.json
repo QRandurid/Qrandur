@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/qrandurid/qrandurid",
+  "commit": "f84df4945cb2bc0ab772a91dae6304beeb29e026",
+  "route": "/game/",
+  "adaptations": [
+    "Added a backlink to the QRändur website and site-integration.css.",
+    "Set the service worker registration scope explicitly to the game directory.",
+    "Isolated service worker caching and offline fallback to the game route."
+  ]
+}

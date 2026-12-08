@@ -1,0 +1,37 @@
+/* Original light interface: base styles provide the black header and purple controls.
+   Keep only the newer player/reward controls and neutral locked-card states here. */
+:root{color-scheme:light}
+.musicPreview{width:100%;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.musicPreviewButton{width:100%;justify-content:center;font-size:10px}
+.musicPreviewStatus{display:block;color:var(--muted);font-size:11px;line-height:1.55;margin-top:7px}
+.musicPreviewAudio{display:block;width:100%;max-width:100%;height:34px;margin-top:9px;color-scheme:light;accent-color:var(--purple)}
+.musicPreview [data-preview-attribution]{display:inline-block;margin-top:8px;font-size:10px;line-height:1.5;color:var(--purple);text-underline-offset:3px}
+.profileHero .musicPreview{border-top-color:#574666}
+.profileHero .musicPreviewStatus{color:#c8bdd9}
+.profileHero .musicPreview [data-preview-attribution]{color:#dccbff}
+.profileHero .musicServices a{background:#30243e;border-color:#675278;color:#f0e6ff}
+.rewardUse{margin-top:16px}
+.songRewardDisc{display:block;position:relative;width:140px;height:140px;margin:0 auto;border:10px solid #40304f;outline:1px solid #877596;border-radius:50%;background:#171320}
+.songRewardDisc:before{content:'';position:absolute;inset:32px;border:7px solid #c5a8ff;border-radius:50%;background:#7938f4}
+.songRewardDisc:after{content:'';position:absolute;left:calc(50% - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#171320}
+/* Locked state always wins over rarity, including SECRET and profile frames. */
+body .placeCard.locked, body .placeCard.rarity-secret.locked,
+body .collectible.locked, body .skinCard.locked, body .frameCard[aria-label$="— lukus"] {
+  background: #ededed!important; color: #666!important; border: 1px solid #d0d0d0; border-top: 3px solid #b8b8b8; box-shadow: none!important; animation: none!important;
+}
+body .placeCard.locked:before, body .placeCard.rarity-secret.locked:before { content: none; }
+body .placeCard.locked h3, body .placeCard.rarity-secret.locked h3,
+body .collectible.locked h3, body .skinCard.locked h3, body .frameCard[aria-label$="— lukus"] h3 { color: #555; text-shadow: none; }
+body .placeCard.locked p, body .placeCard.locked .xpReward, body .placeCard.locked .placeStatus,
+body .collectible.locked p, body .skinCard.locked p, body .frameCard[aria-label$="— lukus"] p,
+body .placeCard.locked .tag, body .placeCard.rarity-secret.locked .tag.secret,
+body .collectible.locked .tag, body .skinCard.locked .tag.secret, body .frameCard[aria-label$="— lukus"] .tag {
+  background: none; color: #666; border-color: transparent; box-shadow: none; text-shadow: none; filter: none;
+}
+body .placeCard.locked .lockIcon { background: #dedede; border-color: #c8c8c8; border-radius: 4px; color: #5c5c5c; }
+body .placeCard.locked .btn { background: #f7f7f7; color: #555; border-color: #c8c8c8; }
+body .skinCard.locked .skinPreview, body .frameCard[aria-label$="— lukus"] .framePreview { background: #d9d9d9!important; filter: grayscale(1); }
+body .skinCard.locked .skinPreview>.skinArt { filter: grayscale(1) contrast(.82); opacity: .7; }
+body .frameCard[aria-label$="— lukus"] .framePreview>.avatarStage { filter: grayscale(1); opacity: .68; }
+body .musicCard.locked .songCover { background: #c5c5c5; filter: grayscale(1); }
+body .collectible.locked .collectionLabel { background: #e5e5e5; color: #666; border-color: #c7c7c7; }

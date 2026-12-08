@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QRändurid — linn on mängulaud</title>
+<meta name="description" content="Skanni QR-koode, avasta Tallinna ja kogu kaarte, skine ning XP-d.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#100c16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QRändurid">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="cosmetics.css">
+<link rel="stylesheet" href="account.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="site-integration.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="./" aria-label="QRändurid — avaleht"><img src="favicon.svg" alt="" width="34" height="34"><span><b>QR</b>ändurid</span></a><div class="topstats"><strong id="topXp">0 XP</strong><span id="topWeek">LEVEL 1</span><button class="accountShortcut" onclick="navTo('profileSec',document.querySelector('.nav button:last-child'))">MINU KONTO ↗</button></div></header>
+<main class="wrap">
+<div class="gameSiteBar"><a class="gameHomeLink" href="/">← QRänduri kodulehele</a><span>MÄNG</span></div>
+<section class="hero" aria-labelledby="questTitle">
+<div><small>Tallinn, Eesti · sinu järgmine seiklus</small><h1 id="questTitle">Linn on<br><em>mängulaud.</em></h1><p>Skanni QR-kood, avasta Tallinna ja kogu XP-d seal, kus seiklus päriselt toimub.</p>
+<div class="heroActions"><button class="scanBtn" onclick="openScanner()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 7h3v3H7zm7 0h3v3h-3zM7 14h3v3H7zm7 0h3v3h-3z"/></svg>SKANNI QR-KOOD</button><button class="heroDemo" onclick="document.getElementById('discoverGrid').scrollIntoView({behavior:'smooth'})">VAATA KOHTI ↗</button></div></div>
+<div class="questSteps" aria-label="Kuidas mängida"><small>Kolm sammu. Null igavust.</small><div class="questStep"><b>01</b><div><strong>Skanni QR-kood</strong><span>Ava viis juhuslikku kohta.</span></div></div><div class="questStep"><b>02</b><div><strong>Mine kohale</strong><span>Jõua punktist 50 m kaugusele.</span></div></div><div class="questStep"><b>03</b><div><strong>Kogu XP-d</strong><span>Punkti jõudes saad XP ja juhusliku preemia.</span></div></div></div>
+</section>
+<div class="questProgress" aria-label="Sinu seikluse progress"><div><strong id="questFound">0 / 50</strong><span>Avatud kohad</span></div><div><strong id="questClaimed">0 / 50</strong><span>Külastatud kohad</span></div><div><strong id="questAvailable">0 XP</strong><span>Ootab kohapeal</span></div></div>
+
+<section id="mapSec" class="section active">
+<div class="sectionTitle"><h2>Kaart</h2><span id="mapFound">0/50 leitud</span></div>
+<div id="map"></div>
+<div class="mapToolbar"><button id="locateMeBtn" class="btn blue" onclick="toggleMyLocation()">◎ NÄITA MIND KAARDIL</button><span id="myLocationStatus" role="status" aria-live="polite">Lülita asukoht sisse ja hoia mäng avatud. Punktis saad XP ja juhusliku preemia automaatselt.</span></div>
+<div id="mapDirections" class="mapDirections"></div>
+<div class="miniActions"><button id="locationBtn" class="btn primary" onclick="checkLocation()">KINNITA KÜLASTUS</button></div>
+<div class="notice" id="locationStatus" role="status" aria-live="polite">Luba asukoha jälgimine. Avatud punkti juures kinnitatakse külastus automaatselt; soovi korral saad seda teha ka nupuga.</div>
+<div id="explorerMilestones" class="milestones"></div><div class="sectionTitle"><h2>Avatud kohad</h2></div><div id="placeCards" class="cards"></div><div class="sectionTitle discoverTitle"><h2>Järgmine peatus?</h2><span>Avasta Tallinna</span></div><p class="discoveryHint">Skanni ühekordne QR-kood, et avada viis juhuslikku sihtkohta. Kohapeal saad XP-d kuni 50 m kaugusel punktist. Iga kood töötab ainult ühe korra ning vajab sisse logitud kontot.</p><div class="catalogTools"><input id="placeSearch" aria-label="Otsi Tallinna kohta" placeholder="Otsi kohta või piirkonda…" oninput="renderDiscover()"><select id="placeRarity" aria-label="Asukoha haruldus" onchange="renderDiscover()"><option value="">Kõik haruldused</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>SECRET</option></select></div><div id="placeRarityLegend" class="placeRarityLegend" aria-label="Asukohtade haruldused"></div><div id="discoverGrid" class="cards"></div>
+</section>
+
+<section id="leaderSec" class="section">
+<div class="sectionTitle"><h2>Mängijate TOP 30</h2><span>Päris kontod · kokku XP</span></div>
+<div id="leaderAccountDetails" hidden><div class="panel"><div style="font-size:12px;color:var(--muted)">Edetabelis on kontoga mängijate pilve salvestatud tulemused. Sinu kasutajanimi, XP ja profiili kujundus on siin avalikud. E-posti ei näidata.</div></div>
+<button class="btn" onclick="Community.refresh()">UUENDA EDETABELIT</button></div><div id="leaderList" class="leaderList"></div>
+</section>
+
+<section id="cardsSec" class="section">
+<div class="sectionTitle"><h2>Minu kaardid</h2><span id="cardsCount"></span></div>
+<div class="notice cardDuplicateHint">Iga ühekordne QR-kood avab viis juhuslikku kohta. XP ja preemia saad iga koha esimese kinnitatud külastuse eest.</div><div class="catalogTools"><select id="cardRarity" aria-label="Kaartide haruldus" onchange="renderCards()"><option value="">Kõik haruldused</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>SECRET</option></select></div><div id="cardCollection" class="cards"></div>
+</section>
+
+<section id="skinsSec" class="section">
+<div class="sectionTitle"><h2 class="wardrobeTitle">TALLINNA LOOD.</h2><span id="cosmeticTotals">32 skini · 24 raami</span></div>
+<p class="wardrobeIntro">Linn, meri ja Eesti mustrid. Leia oma profiilile oma linna lugu.</p>
+<div class="wardrobeEdition"><span>TALLINN × EESTI</span><b>32 motiivi · üks linn · oma käekiri.</b></div>
+<div id="lookPreview" class="lookPreview"></div>
+<details class="styleGoals"><summary><span><b>TEENI OMA STIIL</b><small id="styleGoalNext"></small></span><span id="styleGoalCount"></span></summary><p class="goalsIntro">Külasta päris kohti ja ava need kujundused kindlalt. Kohad tuleb ka päriselt läbi käia.</p><div id="styleGoalsGrid" class="styleGoalsGrid"></div></details>
+<div class="wardrobeFilters"><div class="collectionChips" aria-label="Kujunduste teema"><button data-collection="all" aria-pressed="true" onclick="setWardrobeCollection('all')">Kõik</button><button data-collection="street" aria-pressed="false" onclick="setWardrobeCollection('street')">Linn</button><button data-collection="cyber" aria-pressed="false" onclick="setWardrobeCollection('cyber')">Tulevik</button><button data-collection="fantasy" aria-pressed="false" onclick="setWardrobeCollection('fantasy')">Loodus ja legendid</button></div><label class="ownedToggle"><input type="checkbox" onchange="toggleOwnedOnly(this.checked)"> Minu omad</label></div>
+<div class="cosmeticTabs" role="tablist" aria-label="Profiili kujundus">
+<button id="skinTab" role="tab" data-cosmetic-tab="skin" aria-selected="true" aria-controls="skinPanel" onclick="cosmeticTab('skin')">SKINID <span id="skinsCount"></span></button>
+<button id="frameTab" role="tab" tabindex="-1" data-cosmetic-tab="frame" aria-selected="false" aria-controls="framePanel" onclick="cosmeticTab('frame')">PROFIILIRAAMID <span id="framesCount"></span></button>
+</div>
+<div id="skinPanel" role="tabpanel" aria-labelledby="skinTab">
+<div class="catalogTools"><input id="skinSearch" aria-label="Otsi skini" placeholder="Otsi oma järgmist motiivi…" oninput="renderSkins()"><select id="skinRarity" aria-label="Skini haruldus" onchange="renderSkins()"><option value="">Kõik haruldused</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>SECRET</option></select></div>
+<div id="skinsGrid" class="collectionGrid"></div></div>
+<div id="framePanel" role="tabpanel" aria-labelledby="frameTab" hidden>
+<p class="frameIntro">24 raami, mida saad vabalt skinidega kombineerida. Kaks on kohe sinu; ülejäänuid kogu QR-preemiatest või teeni külastustega. Klõpsa raamile ja proovi seda oma tegelasega.</p>
+<div class="catalogTools"><input id="frameSearch" aria-label="Otsi profiiliraami" placeholder="Leia oma raam…" oninput="renderFrames()"><select id="frameRarity" aria-label="Raami haruldus" onchange="renderFrames()"><option value="">Kõik haruldused</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option><option>SECRET</option></select></div>
+<div id="framesGrid" class="collectionGrid"></div></div>
+</section>
+
+<section id="musicSec" class="section">
+<div class="sectionTitle"><h2>Muusika</h2><span id="songsCount"></span></div>
+<div class="demoBox"><strong>Sinu profiili lugu</strong><div style="font-size:11px;color:var(--muted);margin-top:4px">45 lugu, Eesti artistidest öiste linnasõitude klassikani. Ava lugusid külastuste preemiatega ja vali oma profiili tunnuslugu. Otsi lugu Spotifyst, Apple Musicust või SoundCloudist.</div></div>
+<div class="catalogTools"><input id="musicSearch" aria-label="Otsi lugu või artisti" placeholder="Otsi lugu või artisti…" oninput="renderMusic()"><select id="musicRarity" aria-label="Loo haruldus" onchange="renderMusic()"><option value="">Kõik haruldused</option><option>COMMON</option><option>RARE</option><option>EPIC</option><option>LEGENDARY</option></select></div><div id="musicGrid" class="collectionGrid"></div>
+</section>
+
+<section id="profileSec" class="section">
+<div class="sectionTitle"><h2>Minu profiil</h2><span id="profileAccountLabel">KÜLALINE</span></div>
+<div class="saveStatusBar"><span id="saveStatus" role="status" aria-live="polite">Salvestatud selles seadmes</span><button id="retrySync" onclick="Accounts.sync()" hidden>PROOVI UUESTI</button></div>
+<div id="accountPanel" class="panel accountPanel"></div>
+<div id="myProfile"></div>
+<div class="panel"><b>Muuda kasutajanime</b><div class="editRow"><input aria-label="Kasutajanimi" id="nameInput" maxlength="20" placeholder="Kasutajanimi"><button class="btn primary" onclick="saveName()">SALVESTA</button></div></div>
+
+</section>
+<a class="siteLink" href="./">QRändurid · loodud avastamiseks</a>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav class="nav" aria-label="Mängu menüü">
+<button class="active" onclick="navTo('mapSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg>KAART</button>
+<button onclick="navTo('leaderSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 2v6m-4 1h8"/></svg>TOP 30</button>
+<button onclick="navTo('cardsSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m12 7 4 5-4 5-4-5z"/></svg>KAARDID</button>
+<button onclick="navTo('skinsSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>SKINID</button>
+<button onclick="navTo('musicSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="16" rx="3" ry="3"/></svg>MUUSIKA</button>
+<button onclick="navTo('profileSec',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>PROFIIL</button>
+</nav>
+
+<div id="scannerOverlay" role="dialog" aria-modal="true" aria-label="QR-koodi skanner"><div class="scannerTop"><b>SKANNI QRÄNDURID KOOD</b><button class="btn" onclick="closeScanner()">✕ SULGE</button></div><div class="scannerBody"><div id="qr-reader"></div><div class="scanFrame"></div><div class="scanHint">Suuna kaamera QRändurid QR-koodile.<div id="scannerError" style="color:#ff9a9a;margin-top:5px"></div></div></div></div>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Mängu teade" class="modal" onclick="if(event.target===this)closeSheet()"><div class="sheet" tabindex="-1"><div class="sheetHandle"></div><div id="sheetContent"></div><button class="btn sheetClose" onclick="closeSheet()">SULGE</button></div></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/html5-qrcode-2.3.8.min.js"></script>
+<script src="features.js"></script>
+<script src="places.js"></script>
+<script src="cosmetics.js"></script>
+<script src="progress.js"></script>
+<script src="music-preview.js"></script>
+<script>
+
+const skins=[
+{id:'s1',name:'City Rookie',rarity:'COMMON',icon:'🧢'},{id:'s2',name:'Street Scout',rarity:'COMMON',icon:'🎒'},{id:'s3',name:'Harbour Chill',rarity:'COMMON',icon:'🕶️'},{id:'s4',name:'Night Walker',rarity:'COMMON',icon:'🌙'},{id:'s5',name:'Neon Explorer',rarity:'RARE',icon:'⚡'},{id:'s6',name:'Pirita Wave Rider',rarity:'RARE',icon:'🌊'},{id:'s7',name:'Retro Tallinn',rarity:'RARE',icon:'📼'},{id:'s8',name:'Old Town Ghost',rarity:'EPIC',icon:'👻'},{id:'s9',name:'Cyber Traveller',rarity:'EPIC',icon:'🤖'},{id:'s10',name:'Legendary Gold',rarity:'LEGENDARY',icon:'👑'},{"id": "s11", "name": "Kalamaja Pilot", "rarity": "COMMON"},{"id": "s12", "name": "Forest Ranger", "rarity": "COMMON"},{"id": "s13", "name": "Sunset Skater", "rarity": "COMMON"},{"id": "s14", "name": "Baltic Diver", "rarity": "RARE"},{"id": "s15", "name": "Telliskivi Rebel", "rarity": "RARE"},{"id": "s16", "name": "Aurora Runner", "rarity": "RARE"},{"id": "s17", "name": "Pixel Ninja", "rarity": "RARE"},{"id": "s18", "name": "Solar Samurai", "rarity": "EPIC"},{"id": "s19", "name": "Glitch Phantom", "rarity": "EPIC"},{"id": "s20", "name": "Moon Guardian", "rarity": "EPIC"},{"id": "s21", "name": "Crystal Voyager", "rarity": "EPIC"},{"id": "s22", "name": "Dragon of Tallinn", "rarity": "LEGENDARY"},{"id": "s23", "name": "Cosmic Sovereign", "rarity": "LEGENDARY"},{"id": "s24", "name": "Northern Legend", "rarity": "LEGENDARY"}];
+skins.forEach(skin => { skin.name = skinNames[skin.id]; delete skin.icon; skin.collection=['s1','s3','s7','s11','s13','s15'].includes(skin.id)?'street':['s5','s9','s14','s17','s19','s21','s23'].includes(skin.id)?'cyber':'fantasy'; });
+skins.push(...extraSkins);
+const songs=[
+['m1','Midnight City','M83','COMMON'],['m2','Blinding Lights','The Weeknd','COMMON'],['m3','Heat Waves','Glass Animals','COMMON'],['m4','As It Was','Harry Styles','COMMON'],['m5','Sunflower','Post Malone & Swae Lee','COMMON'],['m6','Espresso','Sabrina Carpenter','COMMON'],['m7','Watermelon Sugar','Harry Styles','COMMON'],['m8','Levitating','Dua Lipa','COMMON'],['m9','STAY','The Kid LAROI & Justin Bieber','COMMON'],['m10','Believer','Imagine Dragons','COMMON'],['m11','Counting Stars','OneRepublic','COMMON'],['m12','Adventure of a Lifetime','Coldplay','COMMON'],['m13','Starboy','The Weeknd','RARE'],['m14','Sweater Weather','The Neighbourhood','RARE'],['m15','Die With A Smile','Lady Gaga & Bruno Mars','RARE'],['m16','Birds of a Feather','Billie Eilish','RARE'],['m17','APT.','ROSÉ & Bruno Mars','RARE'],['m18','Good Luck, Babe!','Chappell Roan','RARE'],['m19','Beautiful Things','Benson Boone','RARE'],['m20','Too Sweet','Hozier','EPIC'],['m21','Lose Control','Teddy Swims','EPIC'],['m22','End of Beginning','Djo','EPIC'],['m23','Cruel Summer','Taylor Swift','EPIC'],['m24','Die For You','The Weeknd','LEGENDARY'],['m25','Viva La Vida','Coldplay','LEGENDARY'],["m26", "Öölaps!", "nublu", "RARE"],["m27", "Für Oksana", "nublu & gameboy tetris", "EPIC"],["m28", "Bridges", "Alika", "EPIC"],["m29", "Goodbye to Yesterday", "Elina Born & Stig Rästa", "RARE"],["m30", "Kuula", "Ott Lepland", "RARE"],["m31", "Rändajad", "Urban Symphony", "EPIC"],["m32", "Tattoo", "Loreen", "RARE"],["m33", "The Nights", "Avicii", "EPIC"],["m34", "Wake Me Up", "Avicii", "LEGENDARY"],["m35", "Faded", "Alan Walker", "RARE"],["m36", "Something Just Like This", "The Chainsmokers & Coldplay", "RARE"],["m37", "On Top of the World", "Imagine Dragons", "COMMON"],["m38", "Walking on a Dream", "Empire of the Sun", "COMMON"],["m39", "Safe and Sound", "Capital Cities", "COMMON"],["m40", "Electric Feel", "MGMT", "RARE"],["m41", "Get Lucky", "Daft Punk feat. Pharrell Williams", "EPIC"],["m42", "Instant Crush", "Daft Punk feat. Julian Casablancas", "EPIC"],["m43", "A Sky Full of Stars", "Coldplay", "LEGENDARY"],["m44", "Nightcall", "Kavinsky", "EPIC"],["m45", "Heroes (we could be)", "Alesso feat. Tove Lo", "RARE"]].map(x=>({id:x[0],title:x[1],artist:x[2],rarity:x[3],spotifyId:x[0]==='m24'?'3oycdLkL8uL83g6xIDiGRC':null}));
+const rarityXp={COMMON:25,RARE:50,EPIC:100,LEGENDARY:200};
+const rarityClass=r=>(r||'').toLowerCase();
+const KEY='qrandurid_demo_social_v1';
+const defaults={username:'Sina',totalXp:0,weeklyXp:0,scanned:[],claimed:[],skins:['s1','s5'],songs:['m1'],frames:['f1','f2'],equippedFrame:'f1',equippedSkin:'s1',equippedSong:'m1',musicMuted:false};
+// Guest browsing has no earned gameplay. Keep the legacy key for profile preferences;
+// authenticated progress is restored separately by the official account session.
+let state=normalizeProgress(defaults);
+try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored&&typeof stored==='object'&&!Array.isArray(stored))state=mergeProgress(defaults,stored,true)}catch(e){}
+function persist(){try{localStorage.setItem(window.Accounts?.storageKey()||KEY,JSON.stringify(state));window.Accounts?.changed()}catch(e){queueMicrotask(()=>notify('Salvestamine pole saadaval. Hoia mänguaken avatuna.'))}}
+let activePlace=state.scanned[0]||null,map,markers={},qrCamera=null,scannerBusy=false,scannerSession=0,lastFocus=null,toastTimer=null;
+function notify(message){const el=document.getElementById('toast');el.textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.textContent='',3500)}
+function save(){persist();renderAll()}
+function level(){return Math.floor(state.totalXp/500)+1}
+function navTo(id,btn){window.MusicPreview?.stopAll();document.querySelector('.hero').hidden=id!=='mapSec';document.querySelector('.questProgress').hidden=id!=='mapSec';document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b===btn?'page':'false'));if(id==='leaderSec')window.Community?.refresh();if(id==='mapSec'&&map)setTimeout(()=>map.invalidateSize(),100);scrollTo({top:0,behavior:'smooth'})}
+function rewardUseButton(type,id){const actions={skin:['equipSkin','KASUTA SKINI'],frame:['equipFrame','KASUTA RAAMI'],song:['equipSong','VALI PROFIILILOOKS']};const action=actions[type];return action?`<button class="btn primary rewardUse" onclick="${action[0]}('${id}');closeSheet()">${action[1]}</button>`:''}
+function showRewards(rs){const html=rs.map((r,i)=>`<div class="rewardCard"><div class="rewardIcon">${r.type==='skin'?skinArt(r.item):r.type==='frame'?avatarArt(currentSkin(),r.item):'🎵'}</div><span class="pill ${rarityClass(r.item.rarity)}">${r.item.rarity}</span><h2>${r.type==='song'?r.item.title:r.item.name}</h2><p>${r.type==='song'?r.item.artist:r.type==='frame'?'PROFIILIRAAM':'PROFIILISKIN'}</p>${r.type==='song'?musicLinks(r.item):''}${r.duplicate?`<p style="color:var(--lime);font-weight:900">KORDUS → +${r.bonus} XP</p>`:'<p>Uus leid lisati sinu kollektsiooni.</p>'}</div>`).join('<hr style="border:0;border-top:1px solid var(--line)">');openSheet(`<div style="text-align:center"><div class="tag rare">KÜLASTUSE PREEMIA${rs.length>1?' • TOPELTLEID!':''}</div></div>${html}`)}
+function focusPlace(id){activePlace=id;if(map)map.setView([places[id].lat,places[id].lng],15);renderPlaces();setLocationStatus(!state.scanned.includes(id)?'See koht pole veel avatud. Skanni ühekordne QR-kood, et saada viis juhuslikku kohta.':state.claimed.includes(id)?'Selle koha XP on juba kogutud.':'Valitud: '+places[id].name+' · +'+places[id].xp+' XP kuni 50 m kaugusel.');}
+let locationPending=false;
+function setLocationStatus(message,type=''){const el=document.getElementById('locationStatus');el.textContent=message;el.className='notice'+(type?' '+type:'')}
+function checkLocation(position=null,placeId=activePlace){
+  if(locationPending)return;
+  const accounts=window.Accounts;
+  if(accounts?.initializing||accounts?.loading){setLocationStatus('Oota, kuni konto on laetud.');return}
+  if(!accounts?.user||!accounts.client){setLocationStatus('Koha kinnitamiseks logi oma kontole sisse.','error');window.Community?.openAccount('signin');return}
+  if(!placeId||!Object.hasOwn(places,placeId)||!state.scanned.includes(placeId)){setLocationStatus('Skanni esmalt QR-kood ja vali avatud koht.');return}
+  const p=places[placeId];
+  if(state.claimed.includes(p.id)){setLocationStatus('Selle koha XP on juba kogutud.','success');return}
+  if(!navigator.onLine){setLocationStatus('Koha kinnitamiseks on vaja internetiühendust. Proovi ühenduse taastudes uuesti.','error');return}
+  if(!navigator.geolocation){setLocationStatus('Asukoha määramine pole toetatud.','error');return}
+  locationPending=true;
+  const btn=document.getElementById('locationBtn');btn.disabled=true;
+  setLocationStatus('Kontrollin asukohta…');
+  const done=()=>{locationPending=false;btn.disabled=false};
+  const sessionGeneration=accounts.generation;
+  const onPosition=async pos=>{
+    updateMyLocation(pos);
+    if(sessionGeneration!==accounts.generation){done();return}
+    setLocationStatus('Kinnitan külastuse…');
+    try{
+      const {data,error}=await accounts.client.rpc('qrandurid_claim_visit',{place_id:p.id,latitude:pos.coords.latitude,longitude:pos.coords.longitude});
+      if(error)throw error;
+      if(sessionGeneration!==accounts.generation)return;
+      if(!data?.progress||!Array.isArray(data.progress.claimed)||!data.progress.claimed.includes(p.id))throw new Error('VISIT_INVALID_RESPONSE');
+      accounts.apply(mergeProgress(data.progress,state,true));
+      accounts.changed();
+      if(data.replayed){setLocationStatus('Selle koha XP on juba kogutud.','success');return}
+      const reward=data.reward;
+      const gained=Number.isFinite(data.xp_gained)&&data.xp_gained>=0?data.xp_gained:p.xp+(reward?.duplicate?Math.max(0,Number(reward.bonus)||0):0);
+      setLocationStatus(p.name+' · +'+gained+' XP kogutud!','success');
+      const catalog=reward&&({skin:skins,song:songs,frame:frames})[reward.type];
+      const item=catalog?.find(x=>x.id===reward.id);
+      const rewardHTML=item?`<div class="visitReward"><div class="rewardIcon">${reward.type==='skin'?skinArt(item):reward.type==='frame'?avatarArt(currentSkin(),item):'<span class="songRewardDisc" aria-hidden="true"></span>'}</div><h3>${esc(item.name||item.title)}</h3><p>${reward.duplicate?'Korduv leid · +'+reward.bonus+' XP':'Uus leid lisati kollektsiooni.'}</p>${reward.type==='song'&&window.MusicPreview?MusicPreview.markup(item):''}${reward.type==='song'?musicLinks(item):''}${rewardUseButton(reward.type,item.id)}</div>`:'';
+      openSheet(`<div class="rewardCard ${p.cls==='secret'?'secretReward':''}"><span class="tag rewardEyebrow">KÜLASTUS KINNITATUD</span><h2>+${gained} XP</h2><p>${p.name} külastus kinnitatud.</p>${rewardHTML}</div>`);
+      if(data.unlocked?.length)notify('Uus külastuste stiil avatud! Vaata oma kollektsiooni.');
+      window.Community?.refresh();
+    }catch(error){
+      if(sessionGeneration!==accounts.generation)return;
+      const code=String(error?.message||'');
+      const d=distance(pos.coords.latitude,pos.coords.longitude,p.lat,p.lng);
+      setLocationStatus(code.includes('VISIT_TOO_FAR')?`${p.name} · umbes ${Math.round(d)} m kaugusel. Jõua kuni 50 m kaugusele.`
+        :code.includes('VISIT_PLACE_LOCKED')?'See koht pole sinu kontol avatud. Skanni esmalt ühekordne QR-kood.'
+        :code.includes('LOGIN_REQUIRED')?'Koha kinnitamiseks logi sisse.'
+        :'Külastuse kinnitust ei saadud kätte. Kontrolli ühendust ja proovi uuesti; juba salvestatud külastuse eest topeltpreemiat ei anta.','error');
+    }finally{done()}
+  };
+  const onError=err=>{
+    done();if(sessionGeneration!==accounts.generation)return;
+    setLocationStatus(err.code===1?'Luba brauseris asukoha kasutamine ja proovi uuesti.':err.code===3?'Asukoha kontroll aegus. Proovi õues uuesti.':'Asukohta ei saanud kätte. Kontrolli telefoni GPS-i.','error');
+  };
+  if(position)onPosition(position);
+  else navigator.geolocation.getCurrentPosition(onPosition,onError,{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+
+function distance(lat1,lon1,lat2,lon2){const R=6371000,rad=Math.PI/180,dLat=(lat2-lat1)*rad,dLon=(lon2-lon1)*rad;const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(a))}
+function renderPlaces(){renderMapDirections();const list=Object.values(places).filter(p=>state.scanned.includes(p.id));document.getElementById('placeCards').innerHTML=list.length?list.map(p=>`<div class="placeCard rarity-${p.cls} ${activePlace===p.id?'selected':''}"><span class="tag ${p.cls}">${p.rarity} · #${p.num}</span><h3>${p.name}</h3><p>${p.desc}</p><div class="xpReward">${state.claimed.includes(p.id)?'✓ XP KOGUTUD':'+'+p.xp+' XP KOHAPEAL'}</div><span class="placeStatus">${activePlace===p.id?'VALITUD SIHTKOHT':'AVATUD KOHT'}</span><div class="miniActions"><button class="btn blue" onclick="focusPlace('${p.id}')">VALI KOHT</button>${directionsLinks(p)}</div></div>`).join(''):'<div class="notice">Skanni ühekordne QR-kood, et avada oma esimesed viis kohta.</div>';document.getElementById('mapFound').textContent=`${state.scanned.length}/${placeCount} leitud`;document.getElementById('questFound').textContent=state.scanned.length+' / '+placeCount;document.getElementById('questClaimed').textContent=state.claimed.length+' / '+placeCount;document.getElementById('questAvailable').textContent=list.filter(p=>!state.claimed.includes(p.id)).reduce((sum,p)=>sum+p.xp,0)+' XP';updateMarkers()}
+
+function placeLockIcon(){return '<span class="lockIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>'}
+function renderCards(){document.getElementById('cardsCount').textContent=`${state.scanned.length}/${placeCount}`;document.getElementById('cardCollection').innerHTML=Object.values(places).filter(p=>!document.getElementById('cardRarity').value||p.rarity===document.getElementById('cardRarity').value).map(p=>{const own=state.scanned.includes(p.id);return `<div class="placeCard rarity-${p.cls} ${own?'':'locked'}">${own?'':placeLockIcon()}<span class="tag ${p.cls}">${p.rarity}${own?'':' · LUKUS'}</span><h3>${own?p.name:'???'}</h3><p>${own?p.desc:'Ava koht ühekordse QR-koodiga.'}</p>${own?`<div class="xpReward">${state.claimed.includes(p.id)?'✓ XP KOGUTUD':'📍 +'+p.xp+' XP OOTAB'}</div>`:''}</div>`}).join('')}
+
+function matchesCatalog(item,query,rarity){return (!rarity||item.rarity===rarity)&&query.toLocaleLowerCase('et').split(/\s+/).every(word=>((item.name||item.title)+' '+(item.artist||'')).toLocaleLowerCase('et').includes(word))}
+function spotifySearch(song){return 'https://open.spotify.com/search/'+encodeURIComponent(song.title+' '+song.artist)}
+function renderDiscover(){const query=document.getElementById('placeSearch').value.trim().toLocaleLowerCase('et');const rarity=document.getElementById('placeRarity').value;document.getElementById('placeRarityLegend').innerHTML=['COMMON','RARE','EPIC','LEGENDARY','SECRET'].map(r=>`<span class="rarityCount ${rarityClass(r)}">${r} <b>${Object.values(places).filter(p=>p.rarity===r).length}</b></span>`).join('');const list=Object.values(places).filter(p=>!state.scanned.includes(p.id)&&(!rarity||p.rarity===rarity)&&[p.id,p.name,p.area||'Kesklinn',p.desc].join(' ').toLocaleLowerCase('et').includes(query));document.getElementById('discoverGrid').innerHTML=list.map(p=>`<article class="placeCard discoverCard rarity-${p.cls} locked">${placeLockIcon()}<span class="tag ${p.cls}">${p.area||'Kesklinn'} · ${p.rarity} · LUKUS</span><h3>${p.name}</h3><p>${p.desc}</p><div class="miniActions"><button class="btn blue" onclick="focusPlace('${p.id}');document.getElementById('map').scrollIntoView({behavior:'smooth'})">VAATA KAARDIL ↗</button><span class="xpReward">+${p.xp} XP</span></div></article>`).join('')||'<p class="emptyState">'+(query||rarity?'Selle otsingu või haruldusega avamata kohti ei leitud.':'Kõik sihtkohad on avatud. Seiklus jätkub kohapeal!')+'</p>'}
+function renderMilestones(){document.getElementById('explorerMilestones').innerHTML=[['Esimesed sammud',1],['Linnauurija',5],['Tallinna teejuht',10],['Tallinna legend',placeCount]].map(([name,count])=>`<div class="milestone ${state.claimed.length>=count?'complete':''}"><b>${state.claimed.length>=count?'✦':'◇'}</b><span>${name}<small>${Math.min(state.claimed.length,count)} / ${count} külastust</small></span></div>`).join('')}
+
+function renderSkins(){renderSkinCatalog()}
+function renderMusic(){document.getElementById('songsCount').textContent=`${state.songs.length}/${songs.length}`;const list=songs.filter(s=>matchesCatalog(s,document.getElementById('musicSearch').value,document.getElementById('musicRarity').value));document.getElementById('musicGrid').innerHTML=list.map(s=>{const own=state.songs.includes(s.id),eq=state.equippedSong===s.id;return `<article class="collectible musicCard ${own?'':'locked'} ${eq?'equipped':''}"><div class="songCover cover${Number(s.id.slice(1))%6}"><span class="vinyl"></span><span class="trackNumber">${s.id.slice(1).padStart(2,'0')}</span></div><span class="tag ${rarityClass(s.rarity)}">${s.rarity}</span><h3>${s.title}</h3><p>${s.artist}</p><div class="miniActions"><button class="btn ${own?'blue':''}" ${own?`onclick="equipSong('${s.id}')" aria-pressed="${eq}"`:'disabled'}>${own?'VALI LUGU':'LUKUS'}</button>${musicLinks(s)}</div></article>`}).join('')||'<p class="emptyState">Sellist lugu ei leitud.</p>'}
+function equipSkin(id){if(!state.skins.includes(id))return;state.equippedSkin=id;save();notify('Profiiliskin valitud.')}function equipSong(id){if(!state.songs.includes(id))return;state.equippedSong=id;save();notify('Profiili lugu valitud.')}
+function currentSkin(){return skins.find(s=>s.id===state.equippedSkin)||skins[0]}function currentSong(){return songs.find(s=>s.id===state.equippedSong)}
+function profileHTML(p,isMe=false){const skin=p.skin||currentSkin();const frame=isMe?currentFrame():(p.frame||null);const song=isMe?currentSong():(p.song||null);const lvl=p.level||level();const total=p.totalXp??state.totalXp;const cards=p.cards??state.scanned.length;const player=song?`${window.MusicPreview?MusicPreview.markup(song):''}${musicLinks(song)}`:'';return `<div class="profileHero"><div class="profileAvatar">${avatarArt(skin,frame)}</div><div style="flex:1;min-width:0"><div class="tag ${rarityClass(skin?.rarity||'COMMON')}">${skin?.name||'NO SKIN'}</div><h2>${esc(p.name||state.username)}</h2><div class="profileSong">🎵 ${song?song.title+' — '+song.artist:'Pole valitud'}</div>${player}</div></div><div class="statsGrid"><div class="statBox"><strong>${lvl}</strong><span>LEVEL</span></div><div class="statBox"><strong>${total}</strong><span>TOTAL XP</span></div><div class="statBox"><strong>${cards}</strong><span>KAARTI</span></div></div>${isMe?`<div class="panel" style="margin-top:10px;margin-bottom:0"><div style="display:flex;justify-content:space-between"><b>Järgmine level</b><span style="color:var(--muted);font-size:12px">${state.totalXp%500}/500 XP</span></div><div class="progress"><div style="width:${(state.totalXp%500)/5}%"></div></div></div>`:''}`}
+function renderProfile(){
+  const panel=document.getElementById('myProfile');
+  const previous=panel.querySelector('.musicPreview');
+  const preserve=previous&&previous.dataset.songId===currentSong()?.id?previous:null;
+  panel.innerHTML=profileHTML({name:state.username},true);
+  const replacement=panel.querySelector('.musicPreview');
+  if(preserve&&replacement)replacement.replaceWith(preserve);
+  document.getElementById('nameInput').value=state.username;
+  window.Accounts?.render();
+}
+function saveName(){const v=document.getElementById('nameInput').value.trim();if(v.length<3){notify('Nimi peab olema vähemalt 3 tähemärki.');document.getElementById('nameInput').focus();return}state.username=v.slice(0,20);save();notify('Kasutajanimi salvestatud.')}
+function renderLeaderboard(){window.Community?.render()}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPlayer(p){openSheet(`<div class="profileDetail"><div class="sectionTitle"><h2>Mängija profiil</h2><span>AVALIK PROFIIL</span></div>${profileHTML(p,false)}</div>`);}
+function renderAll(){document.getElementById('topXp').textContent=`${state.totalXp} XP`;document.getElementById('topWeek').textContent=`LEVEL ${level()}`;renderPlaces();renderDiscover();renderMilestones();renderCards();renderSkins();renderFrames();renderMusic();renderProfile();renderLeaderboard()}
+function openSheet(html){window.MusicPreview?.stopAll();if(!document.getElementById('modal').classList.contains('open'))lastFocus=document.activeElement;document.getElementById('sheetContent').innerHTML=html;document.getElementById('modal').classList.add('open');document.querySelector('.sheet').focus()}function closeSheet(){window.MusicPreview?.stopAll();document.getElementById('modal').classList.remove('open');if(lastFocus?.isConnected)lastFocus.focus()}
+function updateMarkers(){Object.values(places).forEach(p=>{if(markers[p.id])markers[p.id].setOpacity(state.scanned.includes(p.id)?1:.28)})}
+function initMap(){try{if(typeof L==='undefined')throw Error('Leaflet unavailable');map=L.map('map').setView([59.437,24.75],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);Object.values(places).forEach(p=>{const options=p.cls==='secret'?{icon:L.divIcon({className:'secretMapMarker',html:'<span aria-hidden="true">✦</span>',iconSize:[36,36],iconAnchor:[18,18]}),title:p.name+' · SECRET',zIndexOffset:1000}:{title:p.name+' · '+p.rarity};markers[p.id]=L.marker([p.lat,p.lng],options).addTo(map).bindPopup(`<b>${p.name}</b><br><span class="${p.cls}">${p.rarity}</span> • +${p.xp} XP`,{className:p.cls==='secret'?'secretMapPopup':''});markers[p.id].on('click',()=>{if(state.scanned.includes(p.id))focusPlace(p.id);else notify('Skanni selle koha kaart, et punkt avada.')})})}catch(e){map=undefined;document.getElementById('map').innerHTML='<div class="mapFallback"><strong>Kaart pole praegu saadaval</strong><span>Kontrolli internetiühendust. Avatud kohtade juures saad kasutada teekonna nuppu.</span></div>'}renderAll()}
+
+function validGameQr(txt){return window.Community?.tokenFromUrl(txt)||null}
+async function openScanner(){const o=document.getElementById('scannerOverlay'),e=document.getElementById('scannerError');if(o.style.display==='flex')return;const session=++scannerSession;lastFocus=document.activeElement;e.textContent='';o.style.display='flex';document.body.style.overflow='hidden';o.querySelector('button').focus();scannerBusy=false;if(typeof Html5Qrcode==='undefined'){e.textContent='Skannerit ei saanud laadida. Kontrolli internetiühendust.';return}const camera=new Html5Qrcode('qr-reader');qrCamera=camera;try{await camera.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},async txt=>{if(session!==scannerSession||scannerBusy)return;scannerBusy=true;const token=validGameQr(txt);if(!token){e.textContent='See ei ole QRändurid mängu QR-kood.';setTimeout(()=>{if(session===scannerSession){scannerBusy=false;e.textContent=''}},1200);return}await closeScanner();Community.offer(token)},()=>{});if(session!==scannerSession){try{if(camera.isScanning)await camera.stop();camera.clear()}catch(err){}}}catch(err){if(session===scannerSession)e.textContent='Kaamerat ei saanud avada. Luba brauseris kaamera kasutamine ja proovi uuesti.'}}
+async function closeScanner(){++scannerSession;document.getElementById('scannerOverlay').style.display='none';document.body.style.overflow='';scannerBusy=false;const camera=qrCamera;qrCamera=null;if(camera){try{if(camera.isScanning)await camera.stop()}catch(e){}try{camera.clear()}catch(e){}}if(lastFocus?.isConnected)lastFocus.focus()}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){if(document.getElementById('scannerOverlay').style.display==='flex')closeScanner();else if(document.getElementById('modal').classList.contains('open'))closeSheet();return}const dialog=document.getElementById('scannerOverlay').style.display==='flex'?document.getElementById('scannerOverlay'):document.getElementById('modal').classList.contains('open')?document.getElementById('modal'):null;if(dialog&&event.key==='Tab'){const controls=[...dialog.querySelectorAll('button,a[href],input,iframe,audio[controls],[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.disabled);const first=controls[0],last=controls[controls.length-1];if(controls.length&&(event.shiftKey&&(document.activeElement===first||document.activeElement.classList.contains('sheet'))||!event.shiftKey&&document.activeElement===last)){event.preventDefault();(event.shiftKey?last:first).focus()}}if((event.key==='Enter'||event.key===' ')&&event.target.matches('[role="button"]')){event.preventDefault();event.target.click()}});
+document.getElementById('nameInput').addEventListener('keydown',event=>{if(event.key==='Enter')saveName()});
+document.querySelector('.nav button').setAttribute('aria-current','page');
+
+initMap();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(()=>{}));
+</script>
+<script src="account-config.js"></script>
+<script src="vendor/supabase-2.118.0.js"></script>
+<script src="account.js"></script>
+<script src="community.js"></script>
+</body>
+</html>
